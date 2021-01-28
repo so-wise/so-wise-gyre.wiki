@@ -14,10 +14,11 @@ Next, since I'm using tsch, I use this command to set a required environment var
 setenv PYTHONPATH (path_to_mitgcm)/MITgcm/utils/python/MITgcmutils
 ```
 
-Note that this environment variable is only set for a single terminal session. One could add it to a startup script, if desired. At present, mitgcm_python is written in Python 2, so I had to switch modules:
+Note that this environment variable is only set for a single terminal session. One could add it to a startup script, if desired. At present, mitgcm_python is written in Python 2, so I had to switch modules. I also loaded NetCDF for I/O:
 
 ```
 module swap python/conda3 python/conda-python-2.7.14
+module load netcdf
 ```
 
 Finally, I entered the command `python` and imported the packages:
@@ -64,11 +65,54 @@ Ny = {18, 31}
 Which puts the number of cores between 360 and 713. On ARCHER2, there are 128 cores per node, and 16 cores per NUMA region. We can ask Mike Mineter for expert advice on how to distribute the tiles across the compute nodes. 
 
 ## Interpolate BEDMAP2 and GEBCO bathymetry
+Next, we'll create the bathymetry file using the interp_bedmap2 tool. For now, we won't include the optional bathymetry corrections or grounded icebergs. These can be added later if needed. First, create a bathymetric input directory and link to the required files:
+```
+mkdir topo_inputs
+cd topo_inputs
+ln -s /data/oceans_input/raw_input_data/bedmap2/bedmap2_bin/* .
+ln -s /data/oceans_input/raw_input_data/GEBCO/GEBCO_2014_2D.nc .
+cd ..
+```
+Next, create an output directory, move the delY file into it, set some variables, and call `interp_bedmap2`:
+```
+mkdir topo_v0
+mv delY topo_v0
+topo_dir='topo_inputs'
+nc_outfile='topo_v0/sowise_gyre_bathy_v00.nc'
+interp_bedmap2(lon, lat, topo_dir, nc_outfile)
+```
+This will make a combined BEDMAP2/GEBCO bathymetry file. Here is some of the output from this function:
+```
+The results have been written into topo_v0/sowise_gyre_bathy_v00.nc
+Take a look at this file and make whatever edits you would like to the mask (eg removing everything west of the peninsula; you can use edit_mask if you like). Then set your vertical layer thicknesses in a plain-text file, one value per line (make sure they clear the deepest bathymetry of 7933.9877905 m), and run remove_grid_problems
+```
+So we may want to clear 7934m of depth, if we want to have at least one grid cell in the trench. 
 
 ## Edit land mask
+We may have to do some editing, but I'm not sure what. Let's look at the output to decide what edits, if any, are needed. 
 
 ## Choose vertical layer thickness
+At present, this must be done manually. We have to list the grid cell thicknesses in a plain text file, separated by commas. The sum of the thicknesses should be slightly larger than the above figure of 7934m. Here are the suggested values from Kaitlin's FRIS999 run, with a few more large levels added to capture the trench (that really may not be needed; I'm just trying it for now). 
+
+```
+delR= [10., 10., 10., 10., 10., 25., 25., 25., 25., 25., ...
+       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
+       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
+       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
+       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
+       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
+       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
+       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
+       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
+       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
+       25., 25., 25., 100.,100.,100.,100.,100.,200.,200., ...
+       200.,200.,200.,250.,250.,500.,600.,700.,800.,900.,];
+```
+Examining these in Matlab, I see that they total up to 8023m, which is about right. However, this is a massive 120 vertical levels! That's quite a lot, but we do need lots of levels to capture what's going on under the ice shelf cavities. I'm also wondering about an alternative way to change the grid spacing that doesn't involve such large changes. CFD suggests that the largest change should be about 1.2. So maybe we could make a couple of those levels more gradual. I think I really would like this. 
+
+So my modified delR, with inflation capped at 1.2, is (TBD - see Matlab `Dropbox/UKRI-FLF/SO-WISE/WP1-Model`)
 
 ## Filling, digging, and zapping grid problems
+Eventually, I suspect that we will want to "pave over" the trench. It's likely not important, and it adds five expensive vertical levels to our domain. 
 
 ## Write to binary
