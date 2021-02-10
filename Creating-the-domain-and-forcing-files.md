@@ -1,5 +1,13 @@
  This page describes the creation of the domain and forcing files used in the SO-WISE gyre configuration. It is a record for transparency and reproducibility. 
 
+We can base the initial configuration around B-SOSE and two setup from Kaitlin Naughten. 
+
+FRIS999 setup: [https://github.com/knaughten/UaMITgcm/tree/master/example/FRIS_999](https://github.com/knaughten/UaMITgcm/tree/master/example/FRIS_999)
+
+WFRIS999 setup: [https://github.com/knaughten/UaMITgcm/tree/master/example/WSFRIS_999](https://github.com/knaughten/UaMITgcm/tree/master/example/WSFRIS_999)
+
+(Kaitlin's advice is to take the EXF configuration from FRIS999 and everything else from WFRIS999)
+
 # Install mitgcm_python
 
 The mitgcm_python package is a toolkit for constructing model setups in MITgcm. On BAS HPC, I first navigated into a suitable directory on the Expose drive. Next, I cloned a fresh copy of MITgcm and mitgcm_python:
