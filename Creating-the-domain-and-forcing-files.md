@@ -42,7 +42,7 @@ import MITgcmutils
 
 There were no error messages, which is a good sign. 
 
-# Establish the grid
+# Establish the grid and bathymetry
 
 ## Define lat-lon points
 Next, we can define the grid using the 'latlon_points' function as follows. Import some specific utilities:
@@ -162,3 +162,13 @@ Specifically,
 write_topo_files('topo_v0/sowise_gyre_bathy_v00_processed.nc', 'topo_v0/bathy_gyre', 'topo_v0/draft_gyre')
 ```
 I've downloaded all the `topo_v0` files to Dropbox for easy viewing, backup, and transfer. Now we can get started on the model setup files. 
+
+# Create initial setup in MITgcm
+First, I've cloned the MITgcm repository into an `MITgcm_sowise_dev` directory on ARCHER2. Ideally, I would like to keep this state estimate machinery working with the latest version of the code. That being said, I'll note the time of cloning, which is 10 February 2021. Parallel to this, let's create a repository for the actual model setup files. I've decided to be deliberate about this, adding one file at a time to the new repository. 
+```
+git clone https://github.com/MITgcm/MITgcm.git
+cd MITgcm
+mkdir experiments
+cd experiments
+```
+Next, we'll create the repository under "experiments". It will be separate from the MITgcm repository. 
