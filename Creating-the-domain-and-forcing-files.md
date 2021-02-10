@@ -8,6 +8,10 @@ WFRIS999 setup: [https://github.com/knaughten/UaMITgcm/tree/master/example/WSFRI
 
 (Kaitlin's advice is to take the EXF configuration from FRIS999 and everything else from WFRIS999)
 
+The steps below are based on those in Kaitlin Naughten's wiki associated with her python package: 
+
+[https://github.com/knaughten/mitgcm_python/wiki/Creating-a-new-MITgcm-domain](https://github.com/knaughten/mitgcm_python/wiki/Creating-a-new-MITgcm-domain)
+
 # Install mitgcm_python
 
 The mitgcm_python package is a toolkit for constructing model setups in MITgcm. On BAS HPC, I first navigated into a suitable directory on the Expose drive. Next, I cloned a fresh copy of MITgcm and mitgcm_python:
