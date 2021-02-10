@@ -164,7 +164,7 @@ write_topo_files('topo_v0/sowise_gyre_bathy_v00_processed.nc', 'topo_v0/bathy_gy
 I've downloaded all the `topo_v0` files to Dropbox for easy viewing, backup, and transfer. Now we can get started on the model setup files. 
 
 # Create initial setup in MITgcm
-First, I've cloned the MITgcm repository into an `MITgcm_sowise_dev` directory on ARCHER2. Ideally, I would like to keep this state estimate machinery working with the latest version of the code. That being said, I'll note the time of cloning, which is 10 February 2021. Parallel to this, let's create a repository for the actual model setup files. I've decided to be deliberate about this, adding one file at a time to the new repository. 
+First, I've cloned the MITgcm repository into an `MITgcm_sowise_dev` directory on ARCHER2 (using the early access account). Ideally, I would like to keep this state estimate machinery working with the latest version of the code. That being said, I'll note the time of cloning, which is 10 February 2021. Parallel to this, let's create a repository for the actual model setup files. I've decided to be deliberate about this, adding one file at a time to the new repository. 
 ```
 git clone https://github.com/MITgcm/MITgcm.git
 cd MITgcm
