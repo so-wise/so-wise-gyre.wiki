@@ -171,4 +171,17 @@ cd MITgcm
 mkdir experiments
 cd experiments
 ```
-Next, we'll create the repository under "experiments". It will be separate from the MITgcm repository. 
+Next, we'll create the repository under "experiments". It will be separate from the MITgcm repository. The next steps include commands necessary to make contributions back to the so-wise-gyre repository on GitHub. The `clone` command creates a copy of the repository locally. The `remote add upstream` command adds the GitHub repository as the upstream for comparison. The `fetch` command ensures that the local copy is up-to-date. Finally, the `checkout` command creates a new branch. 
+```
+git clone https://github.com/so-wise/so-wise-gyre
+git remote add upstream https://github.com/so-wise/so-wise-gyre
+git fetch upstream
+git checkout -b «YOUR_NEWBRANCH_NAME» 
+```
+In this case, we'll call the new branch `add-codemods`. Note that the instructions on the MITgcm website state that we should have put `upstream/master` after the new branch name, but this resulted in a fatal error. I'm not sure why. 
+
+Once the edits, adds, and git commits are all done, we can push the changes back to GitHub:
+```
+git push -u origin «YOUR_NEWBRANCH_NAME»
+```
+
