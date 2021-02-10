@@ -84,11 +84,11 @@ cd topo_inputs
 ln -s /data/oceans_input/raw_input_data/bedmap2/bedmap2_bin/* .
 ln -s /data/oceans_input/raw_input_data/GEBCO/GEBCO_2014_2D.nc .
 cd ..
-```
-Next, create an output directory, move the delY file into it, set some variables, and call `interp_bedmap2`:
-```
 mkdir topo_v0
 mv delY topo_v0
+```
+Next, in python, set some variables, and call `interp_bedmap2`:
+```
 topo_dir='topo_inputs'
 nc_outfile='topo_v0/sowise_gyre_bathy_v00.nc'
 interp_bedmap2(lon, lat, topo_dir, nc_outfile)
@@ -120,11 +120,45 @@ delR= [10., 10., 10., 10., 10., 25., 25., 25., 25., 25., ...
        25., 25., 25., 100.,100.,100.,100.,100.,200.,200., ...
        200.,200.,200.,250.,250.,500.,600.,700.,800.,900.,];
 ```
-Examining these in Matlab, I see that they total up to 8023m, which is about right. However, this is a massive 120 vertical levels! That's quite a lot, but we do need lots of levels to capture what's going on under the ice shelf cavities. I'm also wondering about an alternative way to change the grid spacing that doesn't involve such large changes. CFD suggests that the largest change should be about 1.2. So maybe we could make a couple of those levels more gradual. I think I really would like this. 
+Examining these in Matlab, I see that they total up to 8023m, which is about right. However, this is a massive 120 vertical levels! That's quite a lot, but we do need lots of levels to capture what's going on under the ice shelf cavities. I'm also wondering about an alternative way to change the grid spacing that doesn't involve such large changes. CFD suggests that the largest change should be about 1.2. So maybe we could make a couple of those levels more gradual. I think I really would like this in a future version. 
 
 So my modified delR, with inflation capped at 1.2, is (TBD - see Matlab `Dropbox/UKRI-FLF/SO-WISE/WP1-Model`)
 
 ## Filling, digging, and zapping grid problems
-Eventually, I suspect that we will want to "pave over" the trench. It's likely not important, and it adds five expensive vertical levels to our domain. 
+Eventually, I suspect that we will want to "pave over" the trench. It's likely not important, and it adds five expensive vertical levels to our domain. There will also be other issues to deal with. For now, I don't see the need for any manual edits. 
 
+Next, let's run this command to take care of some ocean/ice grid issues:
+```
+remove_grid_problems(nc_infile, nc_outfile, dz_file, hFacMin=hFacMin, hFacMinDr=hFacMinDr)
+```
+Specifically, I ran the following command with explicit paths:
+```
+remove_grid_problems('topo_v0/sowise_gyre_bathy_v00.nc','topo_v0/sowise_gyre_bathy_v00_processed.nc','topo_v0/dz_file.txt',hFacMin=0.1, hFacMinDr=20.)
+```
+The script fills and zaps various grid cells; here is the output:
+```
+Filling isolated bottom cells
+...5968 cells to fill
+Digging subglacial lakes
+...4086 cells to dig
+Digging based on field to west
+...1396 cells to dig
+Digging based on field to east
+...1257 cells to dig
+Digging based on field to south
+...1043 cells to dig
+Digging based on field to north
+...520 cells to dig
+Zapping thin ice shelf draft
+...8 cells to zap
+```
 ## Write to binary
+Now that I have the bathymetry set up, write out the binary files that include bathymetry and draft. 
+```
+write_topo_files(nc_file, bathy_file, draft_file)
+```
+Specifically,
+```
+write_topo_files('topo_v0/sowise_gyre_bathy_v00_processed.nc', 'topo_v0/bathy_gyre', 'topo_v0/draft_gyre')
+```
+I've downloaded all the `topo_v0` files to Dropbox for easy viewing, backup, and transfer. Now we can get started on the model setup files. 
