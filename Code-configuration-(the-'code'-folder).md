@@ -46,6 +46,14 @@ Here we'll stick with the SOSE (2018) file for starters.
 | Impose bounds on controls                  | Off         | `#undef ALLOW_ADCTRLBOUND`                  | Differs from ECCO approach    |
 | Rotate controls                            | Off         | `#undef ALLOW_ROTATE_UV_CONTROLS`           | Differs from ECCO; probably not needed    |
 
+### File: `ECCO_OPTIONS.h`
+|Option                                      |Status       |Flag                                         |Note   |
+|--------------------------                  |-------------|-----------                                  |-------|
+| More flexible gencost                      | On          | `#define ALLOW_GENCOST_FREEFORM`            | Differs from ECCO approach (use w/caution)   |
+| Include global mean steric sea level correction in etanFull  | Off          | `#undef ALLOW_PSBAR_STERIC`, `#undef ALLOW_SHALLOW_ALTIMETRY`, `#undef ALLOW_HIGHLAT_ALTIMETRY`            | Differs from ECCO approach  |
+| Assume single files are climatologies      | On          | `#define COST_GENERIC_ASSUME_CYCLIC`        | Differs from ECCO approach    |
+| To compute global mean cost                | Off         | `#define ALLOW_GENCOST_1D`                  | Differs from ECCO approach    |
+
 ### File: `EXF_OPTIONS.h`
 |Option                        |Status       |Flag                                       |ECCO   |WFRIS  |Note               |
 |--------------------------    |-------------|-----------                                |----   |-----  |----               |
