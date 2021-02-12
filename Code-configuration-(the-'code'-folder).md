@@ -3,6 +3,9 @@ This is a record of the configuration and settings used for SO-WISE (gyre config
 # Initial configuration details
 Below, 'x' indicates that the SO-WISE model setup differs from either ECCO or WFRIS. 
 
+### File: `AUTODIFF_OPTIONS.h`
+Appears to be the same as the ECCO configuration, using tape settings optimised by Gael Forget
+
 ### File: `CPP_OPTIONS.h`
 |Option                    |Status       |Flag       |ECCO   |WFRIS | Note   |
 |--------------------------|-------------|-----------|-------|-------|-------|
@@ -32,6 +35,16 @@ Below this line in the file there are other flags mostly for backwards compatibi
 
 ### File: `CPP_EEOPTIONS.h`
 Here we'll stick with the SOSE (2018) file for starters. 
+
+### File: `CTRL_OPTIONS.h`
+|Option                                      |Status       |Flag                                         |Note   |
+|--------------------------                  |-------------|-----------                                  |-------|
+| Non-dimensional control I/O                | Off         | `#undef ALLOW_NONDIMENSIONAL_CONTROL_IO`    | Differs from ECCO approach    |
+| Exclude control pack                       | On          | `#define EXCLUDE_CTRL_PACK`                 | Differs from ECCO approach    |
+| Use pkg/ctrl correlation operator (3D)     | Off         | `#undef ALLOW_SMOOTH_CORREL3D`              | Differs from ECCO approach    |
+| Use pkg/ctrl correlation operator (2D)     | Off         | `#undef ALLOW_SMOOTH_CORREL2D`              | Differs from ECCO approach    |
+| Impose bounds on controls                  | Off         | `#undef ALLOW_ADCTRLBOUND`                  | Differs from ECCO approach    |
+| Rotate controls                            | Off         | `#undef ALLOW_ROTATE_UV_CONTROLS`           | Differs from ECCO; probably not needed    |
 
 ### File: `EXF_OPTIONS.h`
 |Option                        |Status       |Flag                                       |ECCO   |WFRIS  |Note               |
@@ -99,5 +112,6 @@ cost_tile.f:3485:24:
       |                        1
 Error: Symbol 'iptrkey' at (1) already has basic type of INTEGER
 ```
-* The `mcmodel=large` flag option made it possible to compile
+* The `mcmodel=large` flag option made it possible to compile.
 * I revised the code options to match SOSE, with a few additions from ECCO for the adjoint stuff. Let's see if the forward model compiles. 
+* Using a PTRACERS_SIZE.h header file from Matt, the ptracers package now compiles.
