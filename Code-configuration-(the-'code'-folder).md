@@ -31,7 +31,7 @@ Below, 'x' indicates that the SO-WISE model setup differs from either ECCO or WF
 Below this line in the file there are other flags mostly for backwards compatibility. We don't need them here.
 
 ### File: `CPP_EEOPTIONS.h`
-Here we'll stick with the SOSE (2018) file for starters
+Here we'll stick with the SOSE (2018) file for starters. 
 
 ### File: `EXF_OPTIONS.h`
 |Option                        |Status       |Flag                                       |ECCO   |WFRIS  |Note               |
