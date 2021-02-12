@@ -65,6 +65,7 @@ Fluxes are computed by EXF and then modified by the seaice package.
 | EVP code                 | Off         | `#undef SEAICE_ALLOW_EVP`        |X      |X      |                   |
 | Clipvels                 | On          | `#define SEAICE_ALLOW_CLIPVELS`  |       |X      |Same as ECCO       |
 | Free drift code          | On          | `#define SEAICE_ALLOW_FREEDRIFT` |       |X      |Same as ECCO       |
+
 Note that JPL has been implementing the sea ice adjoint. They've made some progress, but it's still not working yet.  
 
 ### File: `tamc.h`
