@@ -1,4 +1,4 @@
-This is a record of the configuration and settings used for SO-WISE (gyre configuration). It will serve as a record of the development process.
+This is a record of the compile-time settings used for SO-WISE (gyre configuration), i.e. those modifications in the `code` folder. It will also serve as a record of the development process.
 
 # Initial configuration details
 Below, 'x' indicates that the SO-WISE model setup differs from either ECCO or WFRIS. 
