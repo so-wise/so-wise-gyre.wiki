@@ -34,7 +34,10 @@ Below this line in the file there are other flags mostly for backwards compatibi
 Here we'll stick with the SOSE (2018) file for starters
 
 ### File: `EXF_OPTIONS.h`
-Options to consider
+|Option                        |Status       |Flag                                       |ECCO   |WFRIS  |Note               |
+|--------------------------    |-------------|-----------                                |----   |-----  |----               |
+| Large & Yeager bulk formulae | Off         | `#define ALLOW_BULK_LARGEYEAGER04`        |       |X      |Differs from WFRIS |
+| Salt flux                    | Off         | `#undef  ALLOW_SALTFLX`                   |X      |       |Differs from ECCO  |
 
 ### File: `GGL90_OPTIONS.h`
 Since WFRIS999 uses KPP, here we only compare with ECCO
