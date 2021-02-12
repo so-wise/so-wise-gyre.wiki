@@ -185,3 +185,5 @@ Once the edits, adds, and git commits are all done, we can push the changes back
 git push -u origin «YOUR_NEWBRANCH_NAME»
 ```
 
+### Questions
+* Should we extend the domain even further east, such that the boundary is far from the gyre extent? 
