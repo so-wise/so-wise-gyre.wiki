@@ -26,7 +26,7 @@ Below, 'x' indicates that the SO-WISE model setup differs from either ECCO or WF
 | R star vertical coordinate      | Off      |  `#undef DISABLE_RSTAR_CODE`                   | | | |
 | Sigma vertical coordinate       | Off      |  `#undef DISABLE_SIGMA_CODE`                   |X| | |
 | **Implicit solver routines**
-| Kinner solver                   | On      |  `#define SOLVE_DIAGONAL_KINNER`               |X| | Suitable for AD|
+| Kinner solver                   | On      |  `#define SOLVE_DIAGONAL_KINNER`                |X| | Suitable for AD|
 
 Below this line in the file there are other flags mostly for backwards compatibility. We don't need them here.
 
@@ -56,7 +56,13 @@ Since ECCO does not use OBCS, here we only compare with WFRIS
 | Smooth edge-parallel component of sea ice vel        | Off       | `#undef OBCS_SEAICE_SMOOTH_UVICE_PAR`  | Not defined in WFRIS999       |
 
 ### File: `SEAICE_OPTIONS.h`
-Options to consider
+Fluxes are computed by EXF and then modified by the seaice package. 
+|Option                    |Status       |Flag                              |ECCO   |WFRIS  |Note               |
+|--------------------------|-------------|-----------                       |----   |-----  |----               |
+| EVP code                 | Off         | `#undef SEAICE_ALLOW_EVP`        |X      |X      |                   |
+| Clipvels                 | On          | `#define SEAICE_ALLOW_CLIPVELS`  |       |X      |Same as ECCO       |
+| Free drift code          | On          | `#define SEAICE_ALLOW_FREEDRIFT` |       |X      |Same as ECCO       |
+Note that JPL has been implementing the sea ice adjoint. They've made some progress, but it's still not working yet.  
 
 ### File: `tamc.h`
 Adjoint optimisation (currently using ECCO default values)
