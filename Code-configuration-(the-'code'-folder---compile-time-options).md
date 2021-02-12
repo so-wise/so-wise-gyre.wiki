@@ -110,7 +110,8 @@ The initial configuration is a blend of SOSE (circa 2018, physics only), WFISS99
 ### WFRIS999 setup compilation tests
 * Checking; setup has a lot of code modifications. Trim back to something more basic?
 
-### SO-WISE setup compilation tests (11 Feb 2021)
+### SO-WISE setup compilation tests 
+11 Feb 2021
 * ptracers package throws an error in cost_tile. Package turned off for now. 
 ```
 ftn -fallow-argument-mismatch -mcmodel=medium -O3 -funroll-loops  -c cost_tile.f
@@ -123,3 +124,6 @@ Error: Symbol 'iptrkey' at (1) already has basic type of INTEGER
 * The `mcmodel=large` flag option made it possible to compile.
 * I revised the code options to match SOSE, with a few additions from ECCO for the adjoint stuff. Let's see if the forward model compiles. 
 * Using a PTRACERS_SIZE.h header file from Matt, the ptracers package now compiles.
+12 Feb 2021
+* Forward compiles, but not the adjoint. Let's start with the forward case. 
+
