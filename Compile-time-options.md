@@ -1,5 +1,7 @@
 This is a record of the compile-time settings used for SO-WISE (gyre configuration), i.e. those modifications in the `code` folder. It will also serve as a record of the development process.
 
+We are comparing a B-SOSE setup (circa 2018) with [ECCOv4](https://github.com/ECCO-GROUP/ECCO-v4-Configurations/tree/master/ECCOv4%20Release%204) and [WFRIS](https://github.com/knaughten/UaMITgcm/tree/master/example/WSFRIS_999/mitgcm_run). 
+
 # Initial configuration details
 Below, 'x' indicates that the SO-WISE model setup differs from either ECCO or WFRIS. 
 
