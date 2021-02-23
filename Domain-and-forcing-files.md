@@ -51,7 +51,7 @@ from mitgcm_python.make_domain import *
 ```
 For the SO-WISE (gyre) grid, we will try this initial configuration:
 ```
-lon, lat = latlon_points(-85, 30, -84.2, -30, 0.25, 'delY')
+lon, lat = latlon_points(-85, 90, -84.2, -30, 0.25, 'delY')
 ```
 Which produces the following:
 ```
@@ -64,17 +64,17 @@ ygOrigin=-84.2
 dxSpacing=0.25
 delYfile='delY' (and copy this file into input/)
 
-Nx = 460 which has the factors [1, 2, 4, 5, 10, 20, 23, 46, 92, 115, 230, 460]
+Nx = 700 which has the factors [1, 2, 4, 5, 7, 10, 14, 20, 25, 28, 35, 50, 70, 100, 140, 175, 350, 700]
 Ny = 558 which has the factors [1, 2, 3, 6, 9, 18, 31, 62, 93, 186, 279, 558]
 If you are happy with this, proceed with interp_bedmap2. At some point, choose your tile size based on the factors and update code/SIZE.h.
 Otherwise, tweak the boundaries and try again.
 ```
 We typically want tiles in the 15-30 range, so we may experiment with the following configurations:
 ```
-Nx = {20, 23}
+Nx = {20, 25, 28}
 Ny = {18, 31}
 ```
-Which puts the number of cores between 360 and 713. On ARCHER2, there are 128 cores per node, and 16 cores per NUMA region. We can ask Mike Mineter for expert advice on how to distribute the tiles across the compute nodes. 
+Which puts the number of cores between 360 and 868. On ARCHER2, there are 128 cores per node, and 16 cores per NUMA region. We can ask Mike Mineter for expert advice on how to distribute the tiles across the compute nodes. 
 
 ## Interpolate BEDMAP2 and GEBCO bathymetry
 Next, we'll create the bathymetry file using the interp_bedmap2 tool. For now, we won't include the optional bathymetry corrections or grounded icebergs. These can be added later if needed. First, create a bathymetric input directory and link to the required files:
@@ -90,18 +90,18 @@ mv delY topo_v0
 Next, in python, set some variables, and call `interp_bedmap2`:
 ```
 topo_dir='topo_inputs'
-nc_outfile='topo_v0/sowise_gyre_bathy_v00.nc'
+nc_outfile='topo_v01/sowise_gyre_bathy_v01.nc'
 interp_bedmap2(lon, lat, topo_dir, nc_outfile)
 ```
 This will make a combined BEDMAP2/GEBCO bathymetry file. Here is some of the output from this function:
 ```
-The results have been written into topo_v0/sowise_gyre_bathy_v00.nc
+The results have been written into topo_v01/sowise_gyre_bathy_v01.nc
 Take a look at this file and make whatever edits you would like to the mask (eg removing everything west of the peninsula; you can use edit_mask if you like). Then set your vertical layer thicknesses in a plain-text file, one value per line (make sure they clear the deepest bathymetry of 7933.9877905 m), and run remove_grid_problems
 ```
-So we may want to clear 7934m of depth, if we want to have at least one grid cell in the trench. 
+We shouldn't need to clear any deeper than 6000 m. This will have at least some representation of the South Sandwich Trench, without trying to represent the entirety of it. 
 
 ## Edit land mask
-We may have to do some editing, but I'm not sure what. Let's look at the output to decide what edits, if any, are needed. 
+We can make some manual edits to the mask at this point. For simplicity, we can fill out everything  north of 45°S west of 70°W. This part of the Pacific Ocean can be ignored for this application (although pay attention to it later; it may cause some problems down the line). 
 
 ## Choose vertical layer thickness
 At present, this must be done manually. We have to list the grid cell thicknesses in a plain text file, separated by commas. The sum of the thicknesses should be slightly larger than the above figure of 7934m. Here are the suggested values from Kaitlin's FRIS999 run, with a few more large levels added to capture the trench (that really may not be needed; I'm just trying it for now). 
