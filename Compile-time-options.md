@@ -16,9 +16,9 @@ Appears to be the same as the ECCO configuration, using tape settings optimised 
 | Hydrostatic code                | On       |  `#define INCLUDE_PHIHYD_CALCULATION_CODE`     | | | |
 | Convection subroutine           | On       |  `#define INCLUDE_CONVECT_CALL`                | | | |
 | Diffusivity subroutine          | On       |  `#define INCLUDE_CALC_DIFFUSIVITY_CALL`       | | | |
-| Use 3D vertical diffusivity     | Off      |  `#undef ALLOW_3D_DIFFKR`                      |X| | Defined in ECCO |
+| Use 3D vertical diffusivity     | On      |  `#define ALLOW_3D_DIFFKR`                      | |X| Defined in ECCO |
 | Implicit vertical advection     | On       |  `#define INCLUDE_IMPLVERTADV_CODE`            | | | |
-| Adams-Bashforth 3rd order code  | On       |  `#define ALLOW_ADAMSBASHFORTH_3`              | |X| Not defined in WFRIS |
+| Adams-Bashforth 3rd order code  | On       |  `#undef ALLOW_ADAMSBASHFORTH_3`              |X| | Not defined in WFRIS |
 | Non-hydrostatic mode            | Off      |  `#undef ALLOW_NONHYDROSTATIC`                 | | | |
 | Frictional heating              | Off      |  `#undef ALLOW_FRICTION_HEATING`               | | | |
 | Allow source/sink in interior   | Off      |  `#undef ALLOW_ADDFLUID`                       | | | |
@@ -26,10 +26,8 @@ Appears to be the same as the ECCO configuration, using tape settings optimised 
 | **Vertical coordinate, free surface, and freshwater**  | | | | | Important for sea level rise?|     
 | Balance surface forcing fluxes  | Off      |  `#undef ALLOW_BALANCE_FLUXES`                 |X|X| |
 | Balance surface forcing relaxation | Off      |  `#undef ALLOW_BALANCE_RELAX`               |X| | |
-| Exact conservation of fluid     | Off      |  `#undef EXACT_CONSERV`                        |X|X| |
-| Non-linear free surface         | Off      |  `#undef DISABLE_RSTAR_CODE`                   |X|X| |
-| R star vertical coordinate      | Off      |  `#undef DISABLE_RSTAR_CODE`                   | | | |
-| Sigma vertical coordinate       | Off      |  `#undef DISABLE_SIGMA_CODE`                   |X| | |
+| Exact conservation of fluid     | On      |  `#define EXACT_CONSERV`                        | | | |
+| Non-linear free surface         | On      |  `#define NONLIN_FRSURF`                   |X|X| |
 | **Implicit solver routines**
 | Kinner solver                   | On      |  `#define SOLVE_DIAGONAL_KINNER`                |X| | Suitable for AD|
 
