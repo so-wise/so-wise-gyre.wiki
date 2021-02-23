@@ -101,7 +101,19 @@ Take a look at this file and make whatever edits you would like to the mask (eg 
 We shouldn't need to clear any deeper than 6000 m. This will have at least some representation of the South Sandwich Trench, without trying to represent the entirety of it. 
 
 ## Edit land mask
-We can make some manual edits to the mask at this point. For simplicity, we can fill out everything  north of 45°S west of 70°W. This part of the Pacific Ocean can be ignored for this application (although pay attention to it later; it may cause some problems down the line). 
+We can make some manual edits to the mask at this point. For simplicity, we can fill out everything  north of 45°S west of 70°W. This part of the Pacific Ocean can be ignored for this application (although pay attention to it later; it may cause some problems down the line). In the file `make_domain.py`, I added the following key:
+```
+#DJ (start)
+    elif key == 'GYRE':
+        # SO-WISE (gyre configuration)
+        # Block out everything west of South America [xmin, xmax, ymin, ymax]
+        omask = mask_box(omask, lon_2d, lat_2d, xmin=-85.0, xmax=-70.0, ymin=-45, ymax=-30)
+#DJ (end)
+```
+I then ran the following command:
+```
+edit_mask('topo_v01/sowise_gyre_bathy_v01.nc', 'topo_v01/sowise_gyre_bathy_v01_edited.nc', key='GYRE')
+```
 
 ## Choose vertical layer thickness
 At present, this must be done manually. We have to list the grid cell thicknesses in a plain text file, separated by commas. Here are the suggested values from Kaitlin's FRIS999 run, with a few more large levels added to capture the trench (that really may not be needed; I'm just trying it for now). Here is some Matlab code to generate the vertical levels, with a smooth factor of 1.031 throughout the water column.
@@ -132,8 +144,10 @@ remove_grid_problems(nc_infile, nc_outfile, dz_file, hFacMin=hFacMin, hFacMinDr=
 ```
 Specifically, I ran the following command with explicit paths:
 ```
-remove_grid_problems('topo_v0/sowise_gyre_bathy_v00.nc','topo_v0/sowise_gyre_bathy_v00_processed.nc','topo_v0/dz_file.txt',hFacMin=0.1, hFacMinDr=20.)
+remove_grid_problems('topo_v01/sowise_gyre_bathy_v01_edited.nc','topo_v01/sowise_gyre_bathy_v01_processed.nc','topo_v01/dz_file.txt',hFacMin=0.1, hFacMinDr=20.)
 ```
+However, this returns an error because it thinks I want bathymetry all the way to the bottom. I think for now I'll have to manually fill in everything deeper than 6100 m. I'll do this in Matlab for now, but maybe this is something we could raise with Kaitlin (perhaps as an issue; maybe this error should be a warning)?
+
 The script fills and zaps various grid cells; here is the output:
 ```
 Filling isolated bottom cells
