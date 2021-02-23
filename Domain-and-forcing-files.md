@@ -104,25 +104,24 @@ We shouldn't need to clear any deeper than 6000 m. This will have at least some 
 We can make some manual edits to the mask at this point. For simplicity, we can fill out everything  north of 45°S west of 70°W. This part of the Pacific Ocean can be ignored for this application (although pay attention to it later; it may cause some problems down the line). 
 
 ## Choose vertical layer thickness
-At present, this must be done manually. We have to list the grid cell thicknesses in a plain text file, separated by commas. The sum of the thicknesses should be slightly larger than the above figure of 7934m. Here are the suggested values from Kaitlin's FRIS999 run, with a few more large levels added to capture the trench (that really may not be needed; I'm just trying it for now). 
+At present, this must be done manually. We have to list the grid cell thicknesses in a plain text file, separated by commas. Here are the suggested values from Kaitlin's FRIS999 run, with a few more large levels added to capture the trench (that really may not be needed; I'm just trying it for now). Here is some Matlab code to generate the vertical levels, with a smooth factor of 1.031 throughout the water column.
 
 ```
-delR= [10., 10., 10., 10., 10., 25., 25., 25., 25., 25., ...
-       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
-       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
-       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
-       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
-       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
-       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
-       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
-       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
-       25., 25., 25., 25., 25., 25., 25., 25., 25., 25., ...
-       25., 25., 25., 100.,100.,100.,100.,100.,200.,200., ...
-       200.,200.,200.,250.,250.,500.,600.,700.,800.,900.,];
-```
-Examining these in Matlab, I see that they total up to 8023m, which is about right. However, this is a massive 120 vertical levels! That's quite a lot, but we do need lots of levels to capture what's going on under the ice shelf cavities. I'm also wondering about an alternative way to change the grid spacing that doesn't involve such large changes. CFD suggests that the largest change should be about 1.2. So maybe we could make a couple of those levels more gradual. I think I really would like this in a future version. 
+% Select number of vertical levels
+Nz = 120;   
 
-So my modified delR, with inflation capped at 1.2, is (TBD - see Matlab `Dropbox/UKRI-FLF/SO-WISE/WP1-Model`)
+% Define upper cell thickness, generate the rest
+delR_gradual(1) = 5.;
+for n=2:Nz
+    delR_gradual(n) = 1.031*delR_gradual(n-1); %#ok<*SAGROW>
+end
+
+delR_gradual = round(delR_gradual,1);
+disp(delR_gradual')
+sum(delR_gradual)
+
+```
+Examining these in Matlab, I see that they total up to 6129.10m, which is about right. However, this is a massive 120 vertical levels! That's quite a lot, but we do need lots of levels to capture what's going on under the ice shelf cavities.
 
 ## Filling, digging, and zapping grid problems
 Eventually, I suspect that we will want to "pave over" the trench. It's likely not important, and it adds five expensive vertical levels to our domain. There will also be other issues to deal with. For now, I don't see the need for any manual edits. 
