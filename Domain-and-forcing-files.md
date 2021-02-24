@@ -114,6 +114,7 @@ I then ran the following command:
 ```
 edit_mask('topo_v01/sowise_gyre_bathy_v01.nc', 'topo_v01/sowise_gyre_bathy_v01_edited.nc', key='GYRE')
 ```
+However, it seems like this didn't actually do anything. The ocean mask and bathymetry are unchanged. 
 
 ## Choose vertical layer thickness
 At present, this must be done manually. We have to list the grid cell thicknesses in a plain text file, separated by commas. Here are the suggested values from Kaitlin's FRIS999 run, with a few more large levels added to capture the trench (that really may not be needed; I'm just trying it for now). Here is some Matlab code to generate the vertical levels, with a smooth factor of 1.031 throughout the water column.
@@ -136,7 +137,7 @@ sum(delR_gradual)
 Examining these in Matlab, I see that they total up to 6129.10m, which is about right. However, this is a massive 120 vertical levels! That's quite a lot, but we do need lots of levels to capture what's going on under the ice shelf cavities.
 
 ## Filling, digging, and zapping grid problems
-Eventually, I suspect that we will want to "pave over" the trench. It's likely not important, and it adds five expensive vertical levels to our domain. There will also be other issues to deal with. For now, I don't see the need for any manual edits. 
+I've manually "paved over" the South Sandwich Trench up to about 6100 m. That way we don't waste levels simulating the very deep trench, and we also have a set of dz levels that exceed the deepest bathymetry, which allows this to work. I did this manually in Matlab using the `ncwrite` function, saving the results in the `topo_v01/sowise_gyre_bathy_v01_bathfill.nc` function. 
 
 Next, let's run this command to take care of some ocean/ice grid issues:
 ```
@@ -144,26 +145,24 @@ remove_grid_problems(nc_infile, nc_outfile, dz_file, hFacMin=hFacMin, hFacMinDr=
 ```
 Specifically, I ran the following command with explicit paths:
 ```
-remove_grid_problems('topo_v01/sowise_gyre_bathy_v01_edited.nc','topo_v01/sowise_gyre_bathy_v01_processed.nc','topo_v01/dz_file.txt',hFacMin=0.1, hFacMinDr=20.)
+remove_grid_problems('topo_v01/sowise_gyre_bathy_v01_bathfill.nc','topo_v01/sowise_gyre_bathy_v01_processed.nc','topo_v01/dz_file.txt',hFacMin=0.1, hFacMinDr=20.)
 ```
-However, this returns an error because it thinks I want bathymetry all the way to the bottom. I think for now I'll have to manually fill in everything deeper than 6100 m. I'll do this in Matlab for now, but maybe this is something we could raise with Kaitlin (perhaps as an issue; maybe this error should be a warning)?
-
 The script fills and zaps various grid cells; here is the output:
 ```
 Filling isolated bottom cells
-...5968 cells to fill
+...8799 cells to fill
 Digging subglacial lakes
-...4086 cells to dig
+...3949 cells to dig
 Digging based on field to west
-...1396 cells to dig
+...1500 cells to dig
 Digging based on field to east
-...1257 cells to dig
+...1320 cells to dig
 Digging based on field to south
-...1043 cells to dig
+...1090 cells to dig
 Digging based on field to north
-...520 cells to dig
+...510 cells to dig
 Zapping thin ice shelf draft
-...8 cells to zap
+...1 cells to zap
 ```
 ## Write to binary
 Now that I have the bathymetry set up, write out the binary files that include bathymetry and draft. 
@@ -172,7 +171,7 @@ write_topo_files(nc_file, bathy_file, draft_file)
 ```
 Specifically,
 ```
-write_topo_files('topo_v0/sowise_gyre_bathy_v00_processed.nc', 'topo_v0/bathy_gyre', 'topo_v0/draft_gyre')
+write_topo_files('topo_v01/sowise_gyre_bathy_v01_processed.nc', 'topo_v01/bathy_gyre', 'topo_v01/draft_gyre')
 ```
 I've downloaded all the `topo_v0` files to Dropbox for easy viewing, backup, and transfer. Now we can get started on the model setup files. 
 
