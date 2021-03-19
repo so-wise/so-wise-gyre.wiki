@@ -51,7 +51,7 @@ from mitgcm_python.make_domain import *
 ```
 For the SO-WISE (gyre) grid, we will try this initial configuration:
 ```
-lon, lat = latlon_points(-85, 90, -84.2, -30, 0.25, 'delY')
+lon, lat = latlon_points(-85, 90, -84.2, -30, 0.25, 'topo_outputs/delY')
 ```
 Which produces the following:
 ```
@@ -90,12 +90,12 @@ mv delY topo_v0
 Next, in python, set some variables, and call `interp_bedmap2`:
 ```
 topo_dir='topo_inputs'
-nc_outfile='topo_v01/sowise_gyre_bathy_v01.nc'
+nc_outfile='topo_outputs/sowise_gyre_bathy.nc'
 interp_bedmap2(lon, lat, topo_dir, nc_outfile)
 ```
 This will make a combined BEDMAP2/GEBCO bathymetry file. Here is some of the output from this function:
 ```
-The results have been written into topo_v01/sowise_gyre_bathy_v01.nc
+The results have been written into topo_outputs/sowise_gyre_bathy.nc
 Take a look at this file and make whatever edits you would like to the mask (eg removing everything west of the peninsula; you can use edit_mask if you like). Then set your vertical layer thicknesses in a plain-text file, one value per line (make sure they clear the deepest bathymetry of 7933.9877905 m), and run remove_grid_problems
 ```
 We shouldn't need to clear any deeper than 6000 m. This will have at least some representation of the South Sandwich Trench, without trying to represent the entirety of it. 
@@ -103,16 +103,16 @@ We shouldn't need to clear any deeper than 6000 m. This will have at least some 
 ## Edit land mask
 We can make some manual edits to the mask at this point. For simplicity, we can fill out everything  north of 45°S west of 70°W. This part of the Pacific Ocean can be ignored for this application (although pay attention to it later; it may cause some problems down the line). In the file `make_domain.py`, I added the following key:
 ```
-#DJ (start)
     elif key == 'GYRE':
         # SO-WISE (gyre configuration)
         # Block out everything west of South America [xmin, xmax, ymin, ymax]
-        omask = mask_box(omask, lon_2d, lat_2d, xmin=-85.0, xmax=-70.0, ymin=-45, ymax=-30)
-#DJ (end)
+        omask = mask_box(omask, lon_2d, lat_2d, xmin=-85.0, xmax=-70.0, ymin=-50, ymax=-30)
+        # Fill everything deeper than 6000 m
+        bathy[bathy<-6000] = -6000
 ```
-I then ran the following command:
+(Update: I've submitted a pull request to get this into the main mitgcm_python). I then ran the following command:
 ```
-edit_mask('topo_v01/sowise_gyre_bathy_v01.nc', 'topo_v01/sowise_gyre_bathy_v01_edited.nc', key='GYRE')
+edit_mask('topo_outputs/sowise_gyre_bathy.nc', 'topo_outputs/sowise_gyre_bathy_edited.nc', key='SO-WISE-GYRE')
 ```
 However, it seems like this didn't actually do anything. The ocean mask and bathymetry are unchanged. 
 
@@ -137,15 +137,13 @@ sum(delR_gradual)
 Examining these in Matlab, I see that they total up to 6129.10m, which is about right. However, this is a massive 120 vertical levels! That's quite a lot, but we do need lots of levels to capture what's going on under the ice shelf cavities.
 
 ## Filling, digging, and zapping grid problems
-I've manually "paved over" the South Sandwich Trench up to about 6100 m. That way we don't waste levels simulating the very deep trench, and we also have a set of dz levels that exceed the deepest bathymetry, which allows this to work. I did this manually in Matlab using the `ncwrite` function, saving the results in the `topo_v01/sowise_gyre_bathy_v01_bathfill.nc` function. 
-
 Next, let's run this command to take care of some ocean/ice grid issues:
 ```
 remove_grid_problems(nc_infile, nc_outfile, dz_file, hFacMin=hFacMin, hFacMinDr=hFacMinDr)
 ```
 Specifically, I ran the following command with explicit paths:
 ```
-remove_grid_problems('topo_v01/sowise_gyre_bathy_v01_bathfill.nc','topo_v01/sowise_gyre_bathy_v01_processed.nc','topo_v01/dz_file.txt',hFacMin=0.1, hFacMinDr=20.)
+remove_grid_problems('topo_outputs/sowise_gyre_bathy_edited.nc','topo_outputs/sowise_gyre_bathy_fixed.nc','topo_outputs/dz_file.txt',hFacMin=0.1, hFacMinDr=20.)
 ```
 The script fills and zaps various grid cells; here is the output:
 ```
@@ -171,9 +169,9 @@ write_topo_files(nc_file, bathy_file, draft_file)
 ```
 Specifically,
 ```
-write_topo_files('topo_v01/sowise_gyre_bathy_v01_processed.nc', 'topo_v01/bathy_gyre', 'topo_v01/draft_gyre')
+write_topo_files('topo_outputs/sowise_gyre_bathy_fixed.nc', 'topo_outputs/bathy_gyre', 'topo_outputs/draft_gyre')
 ```
-I've downloaded all the `topo_v0` files to Dropbox for easy viewing, backup, and transfer. Now we can get started on the model setup files. 
+I've downloaded all the `topo_outputs` files to Dropbox for easy viewing, backup, and transfer. Now we can get started on the model setup files. 
 
 # Create initial setup in MITgcm
 First, I've cloned the MITgcm repository into an `MITgcm_sowise_dev` directory on ARCHER2 (using the early access account). Ideally, I would like to keep this state estimate machinery working with the latest version of the code. That being said, I'll note the time of cloning, which is 10 February 2021. Parallel to this, let's create a repository for the actual model setup files. I've decided to be deliberate about this, adding one file at a time to the new repository. 
