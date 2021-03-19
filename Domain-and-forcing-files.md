@@ -84,8 +84,8 @@ cd topo_inputs
 ln -s /data/oceans_input/raw_input_data/bedmap2/bedmap2_bin/* .
 ln -s /data/oceans_input/raw_input_data/GEBCO/GEBCO_2014_2D.nc .
 cd ..
-mkdir topo_v0
-mv delY topo_v0
+mkdir topo_outputs
+mv delY topo_outputs
 ```
 Next, in python, set some variables, and call `interp_bedmap2`:
 ```
