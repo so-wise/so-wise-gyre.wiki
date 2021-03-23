@@ -127,3 +127,6 @@ Error: Symbol 'iptrkey' at (1) already has basic type of INTEGER
 12 Feb 2021
 * Forward compiles, but not the adjoint. Let's start with the forward case. 
 
+23 March 2021:
+* Making some progress with the forward run configuration. I think I'll start another one of these compile-time pages in order to better document our choices. 
+
